@@ -206,13 +206,11 @@ pipeline:
                                     RECOVERY_DURATION=$((READY_TIME - START_TIME))
                                     NEW_POD_READY_DURATION=$((READY_TIME - TERMINATED_TIME))
 
-                                    echo "========== Results =========="
-                                    echo "Old pod: $POD"
-                                    echo "New pod: $NEW_POD"
-                                    echo "Termination Time : ${TERMINATION_DURATION} sec"
-                                    echo "New Pod Ready Time : ${NEW_POD_READY_DURATION} sec"
-                                    echo "Total Recovery Time : ${RECOVERY_DURATION} sec"
-                                    echo "============================="
+                                    echo "OLD_POD=$POD"
+                                    echo "NEW_POD=$NEW_POD"
+                                    echo "TERMINATION_TIME=$TERMINATION_DURATION"
+                                    echo "READY_TIME=$NEW_POD_READY_DURATION"
+                                    echo "RECOVERY_TIME=$RECOVERY_DURATION"
                               environmentVariables: []
                               outputVariables:
                                 - name: TERMINATION_TIME
