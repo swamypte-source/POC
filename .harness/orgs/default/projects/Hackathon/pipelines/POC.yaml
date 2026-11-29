@@ -137,8 +137,8 @@ pipeline:
                     - parallel:
                         - step:
                             type: ShellScript
-                            name: ShellScript_3
-                            identifier: ShellScript_3
+                            name: PodRecovery
+                            identifier: PodRecovery
                             spec:
                               shell: Bash
                               executionTarget: {}
@@ -214,7 +214,22 @@ pipeline:
                                     echo "Total Recovery Time : ${RECOVERY_DURATION} sec"
                                     echo "============================="
                               environmentVariables: []
-                              outputVariables: []
+                              outputVariables:
+                                - name: TERMINATION_TIME
+                                  type: String
+                                  value: TERMINATION_TIME
+                                - name: READY_TIME
+                                  type: String
+                                  value: READY_TIME
+                                - name: RECOVERY_TIME
+                                  type: String
+                                  value: RECOVERY_TIME
+                                - name: OLD_POD
+                                  type: String
+                                  value: OLD_POD
+                                - name: NEW_POD
+                                  type: String
+                                  value: NEW_POD
                             timeout: 10m
                         - step:
                             type: ShellScript
@@ -258,4 +273,4 @@ pipeline:
         templateRef: poc_notification_template
         orgIdentifier: default
         projectIdentifier: Hackathon
-      enabled: false
+      enabled: true
