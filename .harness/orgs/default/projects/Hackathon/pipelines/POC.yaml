@@ -232,6 +232,17 @@ pipeline:
                             timeout: 10m
         tags: {}
   notificationRules:
+    - name: test_pod
+      identifier: test_pod
+      pipelineEvents:
+        - type: PipelineEnd
+      notificationMethod:
+        type: Email
+        spec:
+          userGroups: []
+          recipients:
+            - swamy.pte@gmail.com
+      enabled: true
     - name: POC_notify
       identifier: POC_notify
       pipelineEvents:
@@ -247,4 +258,4 @@ pipeline:
         templateRef: poc_notification_template
         orgIdentifier: default
         projectIdentifier: Hackathon
-      enabled: true
+      enabled: false
