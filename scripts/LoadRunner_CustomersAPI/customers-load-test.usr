@@ -1,0 +1,30 @@
+[General]
+Type=Multi
+Action=Action.c
+vuser_init=vuser_init.c
+vuser_end=vuser_end.c
+
+[Actions]
+Action=Action.c
+
+[ActionsDefinitions]
+Actions="Action"
+
+[RunLogic]
+RunLogicSequence="Action"
+
+[RunLogicActionRoot]
+RunLogicActionType="VuserRun"
+
+[Info]
+Type=LR
+Title=Customers API Web HTTP/HTML
+Description=GET http://127.0.0.1:8080/api/customers
+
+[Files]
+Action.c
+vuser_init.c
+vuser_end.c
+globals.h
+default.cfg
+default.usp
