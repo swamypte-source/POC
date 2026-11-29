@@ -256,3 +256,8 @@ pipeline:
           recipients:
             - swamy.pte@gmail.com
       enabled: true
+      template:
+        versionLabel: "1"
+        templateRef: pocnotify
+        orgIdentifier: default
+        projectIdentifier: Hackathon
