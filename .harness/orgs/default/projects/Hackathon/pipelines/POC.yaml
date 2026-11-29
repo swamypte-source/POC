@@ -231,3 +231,20 @@ pipeline:
                               outputVariables: []
                             timeout: 10m
         tags: {}
+  notificationRules:
+    - name: POC_notify
+      identifier: POC_notify
+      pipelineEvents:
+        - type: PipelineEnd
+      notificationMethod:
+        type: Email
+        spec:
+          userGroups: []
+          recipients:
+            - swamy.pte@gmail.com
+      template:
+        versionLabel: version1
+        templateRef: poc_notification_template
+        orgIdentifier: default
+        projectIdentifier: Hackathon
+      enabled: true
