@@ -206,7 +206,7 @@ pipeline:
                                     RECOVERY_DURATION=$((READY_TIME - START_TIME))
                                     NEW_POD_READY_DURATION=$((READY_TIME - TERMINATED_TIME))
 
-                                    echo "OLD_POD=$OLD_POD"
+                                    echo "OLD_POD=$POD"
                                     echo "NEW_POD=$NEW_POD"
                                     echo "TERMINATION_TIME=$TERMINATION_DURATION"
                                     echo "READY_TIME=$NEW_POD_READY_DURATION"
@@ -224,7 +224,7 @@ pipeline:
                                   value: RECOVERY_DURATION
                                 - name: OLD_POD
                                   type: String
-                                  value: OLD_POD
+                                  value: POD
                                 - name: NEW_POD
                                   type: String
                                   value: NEW_POD
