@@ -240,9 +240,9 @@ pipeline:
                                 type: Inline
                                 spec:
                                   script: |-
-                                    & "C:\Program Files (x86)\OpenText\LoadRunner\bin\Wlrun.exe" `
-                                    -Run `
-                                    -TestPath "C:\Users\GCCHackVM\Documents\Controller\scenario\Hackathon_POC.lrs"
+                                    Write-Host "Hello from Windows Delegate"
+                                    hostname
+                                    whoami
                               environmentVariables: []
                               outputVariables: []
                               delegateSelectors:
