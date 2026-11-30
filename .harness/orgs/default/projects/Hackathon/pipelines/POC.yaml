@@ -140,15 +140,77 @@ pipeline:
                             name: PodRecovery
                             identifier: PodRecovery
                             spec:
-                              shell: PowerShell
+                              shell: Bash
                               executionTarget: {}
                               source:
                                 type: Inline
                                 spec:
                                   script: |-
-                                    & "C:\Program Files (x86)\OpenText\LoadRunner\bin\Wlrun.exe" `
-                                    -Run `
-                                    -TestPath "C:\Users\GCCHackVM\Documents\Controller\scenario\Hackathon_POC.lrs"
+                                    sleep 120
+
+                                    NAMESPACE=resilience
+                                    LABEL="app=sample-demo-app"
+
+                                    POD=$(kubectl get pods -n "$NAMESPACE" -l "$LABEL" \
+                                      -o jsonpath='{range .items[*]}{.metadata.name}{"\n"}{end}' \
+                                      | shuf -n 1)
+
+                                    if [ -z "$POD" ]; then
+                                      echo "No pod found."
+                                      exit 1
+                                    fi
+
+                                    echo "Selected pod: $POD"
+
+                                    START_TIME=$(date +%s)
+
+                                    # Delete pod
+                                    kubectl delete pod "$POD" -n "$NAMESPACE" --wait=false
+
+                                    echo "Waiting for pod termination..."
+
+                                    # Wait until old pod disappears
+                                    while kubectl get pod "$POD" -n "$NAMESPACE" >/dev/null 2>&1; do
+                                      sleep 1
+                                    done
+
+                                    TERMINATED_TIME=$(date +%s)
+                                    TERMINATION_DURATION=$((TERMINATED_TIME - START_TIME))
+
+                                    echo "Pod terminated in ${TERMINATION_DURATION} seconds"
+
+                                    echo "Waiting for replacement pod..."
+
+                                    # Wait for a new pod to appear
+                                    while true; do
+                                      NEW_POD=$(kubectl get pods -n "$NAMESPACE" -l "$LABEL" \
+                                        -o jsonpath='{.items[0].metadata.name}')
+
+                                      if [ -n "$NEW_POD" ] && [ "$NEW_POD" != "$POD" ]; then
+                                        break
+                                      fi
+
+                                      sleep 2
+                                    done
+
+                                    echo "New pod created: $NEW_POD"
+
+                                    # Wait until Ready
+                                    kubectl wait \
+                                      --for=condition=Ready \
+                                      pod/"$NEW_POD" \
+                                      -n "$NAMESPACE" \
+                                      --timeout=600s
+
+                                    READY_TIME=$(date +%s)
+                                    RECOVERY_DURATION=$((READY_TIME - START_TIME))
+                                    NEW_POD_READY_DURATION=$((READY_TIME - TERMINATED_TIME))
+
+                                    echo "OLD_POD=$POD"
+                                    echo "NEW_POD=$NEW_POD"
+                                    echo "TERMINATION_TIME=$TERMINATION_DURATION"
+                                    echo "READY_TIME=$NEW_POD_READY_DURATION"
+                                    echo "RECOVERY_TIME=$RECOVERY_DURATION"
                               environmentVariables: []
                               outputVariables:
                                 - name: TERMINATION_TIME
@@ -166,22 +228,25 @@ pipeline:
                                 - name: NEW_POD
                                   type: String
                                   value: NEW_POD
-                              delegateSelectors:
-                                - poc_windows
                             timeout: 10m
                         - step:
                             type: ShellScript
-                            name: ShellScript_2
+                            name: execute_test
                             identifier: ShellScript_2
                             spec:
-                              shell: Bash
+                              shell: PowerShell
                               executionTarget: {}
                               source:
                                 type: Inline
                                 spec:
-                                  script: ssh -i ~/.ssh/id_rsa -v GCCHackVM@10.15.0.56 'powershell -Command "& jmeter -n -t ''C:\Users\GCCHackVM\Documents\JMETER_scripts\Hackathon_script.jmx'' -l ''C:\Users\GCCHackVM\Documents\JMETER_scripts\loadtest_11292026_0105.jtl''"'
+                                  script: |-
+                                    & "C:\Program Files (x86)\OpenText\LoadRunner\bin\Wlrun.exe" `
+                                    -Run `
+                                    -TestPath "C:\Users\GCCHackVM\Documents\Controller\scenario\Hackathon_POC.lrs"
                               environmentVariables: []
                               outputVariables: []
+                              delegateSelectors:
+                                - poc_windows
                             timeout: 10m
         tags: {}
   notificationRules:
