@@ -246,7 +246,7 @@ pipeline:
                               environmentVariables: []
                               outputVariables: []
                               delegateSelectors:
-                                - poc_windows
+                                - windows-amd64
                             timeout: 10m
         tags: {}
   notificationRules:
