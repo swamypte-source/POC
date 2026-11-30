@@ -130,6 +130,32 @@ pipeline:
         spec:
           execution:
             steps:
+              - step:
+                  type: ShellScript
+                  name: ShellScript_3
+                  identifier: ShellScript_3
+                  spec:
+                    shell: Bash
+                    executionTarget: {}
+                    source:
+                      type: Inline
+                      spec:
+                        script: |-
+                          #!/bin/bash
+
+                          echo "Checking Python installation..."
+                          python --version
+
+                          echo "Checking Python3 installation..."
+                          python3 --version
+
+                          echo "Python executable path:"
+                          which python || true
+                          which python3 || true
+                    environmentVariables: []
+                    outputVariables: []
+                  timeout: 10m
+                contextType: Pipeline
               - stepGroup:
                   name: loadrunner_test
                   identifier: loadrunner_test
@@ -243,31 +269,6 @@ pipeline:
                               environmentVariables: []
                               outputVariables: []
                             timeout: 10m
-              - step:
-                  type: ShellScript
-                  name: ShellScript_3
-                  identifier: ShellScript_3
-                  spec:
-                    shell: Bash
-                    executionTarget: {}
-                    source:
-                      type: Inline
-                      spec:
-                        script: |-
-                          #!/bin/bash
-
-                          echo "Checking Python installation..."
-                          python --version
-
-                          echo "Checking Python3 installation..."
-                          python3 --version
-
-                          echo "Python executable path:"
-                          which python || true
-                          which python3 || true
-                    environmentVariables: []
-                    outputVariables: []
-                  timeout: 10m
         tags: {}
   notificationRules:
     - name: pocpilinenotify
