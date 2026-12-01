@@ -254,10 +254,39 @@ pipeline:
                           cc: ""
                           subject: POD RecoveryDetails
                           body: |-
-                            <b>OLD POD</b>: <+execution.steps.loadrunner_test.steps.pod_recovery_test.output.outputVariables.OLD_POD>
-                            <b>NEW POD</b>: <+execution.steps.loadrunner_test.steps.pod_recovery_test.output.outputVariables.NEW_POD> <b>TERMINATION</b>: <+execution.steps.loadrunner_test.steps.pod_recovery_test.output.outputVariables.TERMINATION_TIME> 
-                            <b>READY</b>: <+execution.steps.loadrunner_test.steps.pod_recovery_test.output.outputVariables.READY_TIME> 
-                            <b>RECOVERY</b>: <+execution.steps.loadrunner_test.steps.pod_recovery_test.output.outputVariables.RECOVERY_TIME>
+                            Hi Team,
+
+
+                            Please find POD recovery details.
+
+                            <table>
+                              <tr>
+                                <td><b>Name</b></td>
+                                <td><b>Value</b></td>
+                              </tr>
+                              <tr>
+                                <td><b>OLD POD</b></td>
+                                <td><+execution.steps.loadrunner_test.steps.pod_recovery_test.output.outputVariables.OLD_POD></td>
+                              </tr>
+                              <tr>
+                                <td><b>NEW POD</b></td>
+                                <td><+execution.steps.loadrunner_test.steps.pod_recovery_test.output.outputVariables.NEW_POD></td>
+                              </tr>
+                              <tr>
+                                <td><b>TERMINATION TIME(sec)</b></td>
+                                <td><+execution.steps.loadrunner_test.steps.pod_recovery_test.output.outputVariables.TERMINATION_TIME</td>
+                              </tr>
+                              <tr>
+                                <td><b>READY TIME(s)</b></td>
+                                <td><+execution.steps.loadrunner_test.steps.pod_recovery_test.output.outputVariables.READY_TIME></td>
+                              </tr>
+                               <tr>
+                                <td><b>RECOVERY TIME(s)</b></td>
+                                <td><+execution.steps.loadrunner_test.steps.pod_recovery_test.output.outputVariables.RECOVERY_TIME></td>
+                              </tr>
+
+                            Thanks,
+                            PE Team
                           fireAndForget: false
                           inputVariables: []
                         timeout: 10m
