@@ -263,7 +263,7 @@ pipeline:
 
                             Old POD Termination Duration Time :  <+execution.steps.pod_recovery_test.output.outputVariables.TERMINATION_TIME> seconds
 
-                            New POD Ready Duration Time : <+execution.steps.pod_recovery_test.output.outputVariables.READY_TIME> seconds
+                            New POD Ready Duration Time : <+execution.steps.pod_recovery_test.output.outputVariables.NEW_POD_READY_DURATION> seconds
 
                             <br/>
                             <+pipeline.stages.loadrunner_test.spec.execution.steps.performance_test.steps.pod_recovery_test.output.outputVariables.RECOVERY_TIME>
