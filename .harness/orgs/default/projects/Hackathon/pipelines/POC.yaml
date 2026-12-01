@@ -277,7 +277,14 @@ pipeline:
                       PE Team
                     fireAndForget: false
                   timeout: 10m
+                contextType: Pipeline
         tags: {}
+        variables:
+          - name: recoveryTime
+            type: String
+            description: ""
+            required: false
+            value: NA
   notificationRules:
     - name: pocpilinenotify
       identifier: pocpilinenotify
