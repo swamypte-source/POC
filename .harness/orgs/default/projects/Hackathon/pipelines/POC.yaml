@@ -284,8 +284,8 @@ pipeline:
                                 <td><b>RECOVERY TIME(s)</b></td>
                                 <td><+execution.steps.loadrunner_test.steps.pod_recovery_test.output.outputVariables.RECOVERY_TIME></td>
                               </tr>
-
-                            Thanks,
+                            <br/><br/><br/>
+                            Thanks,<br/>
                             PE Team
                           fireAndForget: false
                           inputVariables: []
