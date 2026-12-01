@@ -287,7 +287,7 @@ pipeline:
                               source:
                                 type: Inline
                                 spec:
-                                  script: ls
+                                  script: ssh -i ~/.ssh/id_rsa -v GCCHackVM@10.15.0.56 'powershell -Command "& jmeter -n -t ''C:\Users\GCCHackVM\Documents\JMETER_scripts\Hackathon_script.jmx'' -l ''C:\Users\GCCHackVM\Documents\JMETER_scripts\loadtest_11292026_0105.jtl''"'
                               environmentVariables: []
                               outputVariables: []
                             timeout: 10m
