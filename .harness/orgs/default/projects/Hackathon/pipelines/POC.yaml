@@ -264,7 +264,7 @@ pipeline:
                             Old POD Termination Duration Time :  <+execution.steps.pod_recovery_test.output.outputVariables.TERMINATION_TIME> seconds
 
                             New POD Ready Duration Time : <+execution.steps.pod_recovery_test.output.outputVariables.NEW_POD_READY_DURATION> seconds
-                             <+input.recovery_time1>
+                             -------------------------------<+input.recovery_time1>
                             <br/>
                             <+pipeline.stages.loadrunner_test.spec.execution.steps.performance_test.steps.pod_recovery_test.output.outputVariables.RECOVERY_TIME>
                             <br/>
@@ -279,7 +279,7 @@ pipeline:
                           inputVariables:
                             - name: recovery_time1
                               type: String
-                              value: <+execution.steps.pod_recovery_test.output.outputVariables.RECOVERY_TIME>
+                              value: testdATA
                         timeout: 10m
                       contextType: Pipeline
         tags: {}
