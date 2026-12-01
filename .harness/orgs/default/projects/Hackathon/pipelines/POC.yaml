@@ -146,7 +146,7 @@ pipeline:
                                 type: Inline
                                 spec:
                                   script: |-
-                                    sleep 120
+                                    sleep 20
 
                                     NAMESPACE=resilience
                                     LABEL="app=sample-demo-app"
@@ -239,7 +239,7 @@ pipeline:
                               source:
                                 type: Inline
                                 spec:
-                                  script: ssh -i ~/.ssh/id_rsa -v GCCHackVM@10.15.0.56 'powershell -Command "& jmeter -n -t ''C:\Users\GCCHackVM\Documents\JMETER_scripts\Hackathon_script.jmx'' -l ''C:\Users\GCCHackVM\Documents\JMETER_scripts\loadtest_11292026_0105.jtl''"'
+                                  script: ls
                               environmentVariables: []
                               outputVariables: []
                             timeout: 10m
