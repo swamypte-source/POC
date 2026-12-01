@@ -265,6 +265,11 @@ pipeline:
 
                       New POD Ready Duration Time : <+execution.steps.pod_recovery_test.output.outputVariables.READY_TIME> seconds
 
+                      <br/>
+                      <+pipeline.stages.loadrunner_test.spec.execution.steps.performance_test.steps.pod_recovery_test.output.outputVariables.RECOVERY_TIME>
+                      <br/>
+                      <br/>
+
                       Recovery Time : <+execution.steps.pod_recovery_test.output.outputVariables.RECOVERY_TIME> seconds
 
 
