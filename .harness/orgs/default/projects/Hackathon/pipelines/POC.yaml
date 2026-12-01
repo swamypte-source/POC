@@ -253,7 +253,11 @@ pipeline:
                           to: swamy.pte@gmail.com
                           cc: ""
                           subject: POD RecoveryDetails
-                          body: "body: \"OLD POD: <+execution.steps.loadrunner_test.steps.pod_recovery_test.output.outputVariables.OLD_POD> NEW POD: <+execution.steps.loadrunner_test.steps.pod_recovery_test.output.outputVariables.NEW_POD> TERMINATION: <+execution.steps.loadrunner_test.steps.pod_recovery_test.output.outputVariables.TERMINATION_TIME> READY: <+execution.steps.loadrunner_test.steps.pod_recovery_test.output.outputVariables.READY_TIME> RECOVERY: <+execution.steps.loadrunner_test.steps.pod_recovery_test.output.outputVariables.RECOVERY_TIME>\""
+                          body: |-
+                            <b>OLD POD</b>: <+execution.steps.loadrunner_test.steps.pod_recovery_test.output.outputVariables.OLD_POD>
+                            <b>NEW POD</b>: <+execution.steps.loadrunner_test.steps.pod_recovery_test.output.outputVariables.NEW_POD> <b>TERMINATION</b>: <+execution.steps.loadrunner_test.steps.pod_recovery_test.output.outputVariables.TERMINATION_TIME> 
+                            <b>READY</b>: <+execution.steps.loadrunner_test.steps.pod_recovery_test.output.outputVariables.READY_TIME> 
+                            <b>RECOVERY</b>: <+execution.steps.loadrunner_test.steps.pod_recovery_test.output.outputVariables.RECOVERY_TIME>
                           fireAndForget: false
                           inputVariables: []
                         timeout: 10m
