@@ -243,58 +243,41 @@ pipeline:
                               environmentVariables: []
                               outputVariables: []
                             timeout: 10m
-              - step:
-                  type: ShellScript
-                  name: ShellScript_3
-                  identifier: ShellScript_3
-                  spec:
-                    shell: Bash
-                    executionTarget: {}
-                    source:
-                      type: Inline
-                      spec:
-                        script: |-
-                          echo "RECOVERY_TIME=<+execution.steps.pod_recovery_test.output.outputVariables.RECOVERY_TIME>"
-                          echo "OLD_POD=<+execution.steps.pod_recovery_test.output.outputVariables.OLD_POD>"
-                          echo "NEW_POD=<+execution.steps.pod_recovery_test.output.outputVariables.NEW_POD>"
-                    environmentVariables: []
-                    outputVariables: []
-                  timeout: 10m
-              - step:
-                  type: Email
-                  name: SendData
-                  identifier: SendData
-                  spec:
-                    to: swamy.pte@gmail.com
-                    cc: ""
-                    subject: POD RecoveryDetails
-                    body: |-
-                      Hi Team,
+                    - step:
+                        type: Email
+                        name: SendData
+                        identifier: SendData
+                        spec:
+                          to: swamy.pte@gmail.com
+                          cc: ""
+                          subject: POD RecoveryDetails
+                          body: |-
+                            Hi Team,
 
 
-                      Please find POD recovery details.
+                            Please find POD recovery details.
 
-                      <b>Old POD Details(Deleted)</b> : <+execution.steps.pod_recovery_test.output.outputVariables.OLD_POD>
+                            <b>Old POD Details(Deleted)</b> : <+execution.steps.pod_recovery_test.output.outputVariables.OLD_POD>
 
-                      New POD Details (Created) : <+execution.steps.pod_recovery_test.output.outputVariables.NEW_POD>
+                            New POD Details (Created) : <+execution.steps.pod_recovery_test.output.outputVariables.NEW_POD>
 
-                      Old POD Termination Duration Time :  <+execution.steps.pod_recovery_test.output.outputVariables.TERMINATION_TIME> seconds
+                            Old POD Termination Duration Time :  <+execution.steps.pod_recovery_test.output.outputVariables.TERMINATION_TIME> seconds
 
-                      New POD Ready Duration Time : <+execution.steps.pod_recovery_test.output.outputVariables.READY_TIME> seconds
+                            New POD Ready Duration Time : <+execution.steps.pod_recovery_test.output.outputVariables.READY_TIME> seconds
 
-                      <br/>
-                      <+pipeline.stages.loadrunner_test.spec.execution.steps.performance_test.steps.pod_recovery_test.output.outputVariables.RECOVERY_TIME>
-                      <br/>
-                      <br/>
+                            <br/>
+                            <+pipeline.stages.loadrunner_test.spec.execution.steps.performance_test.steps.pod_recovery_test.output.outputVariables.RECOVERY_TIME>
+                            <br/>
+                            <br/>
 
-                      Recovery Time : <+execution.steps.pod_recovery_test.output.outputVariables.RECOVERY_TIME> seconds
+                            Recovery Time : <+execution.steps.pod_recovery_test.output.outputVariables.RECOVERY_TIME> seconds
 
 
-                      Thanks,
-                      PE Team
-                    fireAndForget: false
-                  timeout: 10m
-                contextType: Pipeline
+                            Thanks,
+                            PE Team
+                          fireAndForget: false
+                        timeout: 10m
+                      contextType: Pipeline
         tags: {}
         variables:
           - name: recoveryTime
