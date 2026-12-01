@@ -212,22 +212,7 @@ pipeline:
                                     echo "READY_TIME=$NEW_POD_READY_DURATION"
                                     echo "RECOVERY_TIME=$RECOVERY_DURATION"
                               environmentVariables: []
-                              outputVariables:
-                                - name: TERMINATION_TIME
-                                  type: String
-                                  value: TERMINATION_TIME
-                                - name: READY_TIME
-                                  type: String
-                                  value: READY_TIME
-                                - name: RECOVERY_TIME
-                                  type: String
-                                  value: RECOVERY_TIME
-                                - name: OLD_POD
-                                  type: String
-                                  value: OLD_POD
-                                - name: NEW_POD
-                                  type: String
-                                  value: NEW_POD
+                              outputVariables: []
                             timeout: 10m
                         - step:
                             type: ShellScript
