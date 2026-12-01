@@ -318,23 +318,23 @@ pipeline:
                                 <td><+execution.steps.loadrunner_test.steps.pod_recovery_test.output.outputVariables.OLD_POD></td>
                               </tr>
                                <tr>
-                                <td><b>Pod deletion requested at</b></td>
+                                <td><b>POD deletion requested at</b></td>
                                 <td><+execution.steps.loadrunner_test.steps.pod_recovery_test.output.outputVariables.POD_DELETION_REQUESTED_AT></td>
                               </tr>
                                <tr>
-                                <td><b>Pod terminated at</b></td>
+                                <td><b>POD terminated at</b></td>
                                 <td><+execution.steps.loadrunner_test.steps.pod_recovery_test.output.outputVariables.OLD_POD_TERMINATED_AT></td>
                               </tr>
                               <tr>
-                                <td><b>New pod created</b></td>
+                                <td><b>New POD created</b></td>
                                 <td><+execution.steps.loadrunner_test.steps.pod_recovery_test.output.outputVariables.NEW_POD></td>
                               </tr>
                               <tr>
-                                <td><b>New pod creation timestamp</b></td>
+                                <td><b>New POD creation timestamp</b></td>
                                 <td><+execution.steps.loadrunner_test.steps.pod_recovery_test.output.outputVariables.NEW_POD_CREATED_AT></td>
                               </tr>
                               <tr>
-                                <td><b>NEW_POD_READY_AT</b></td>
+                                <td><b>New POD Ready at</b></td>
                                 <td><+execution.steps.loadrunner_test.steps.pod_recovery_test.output.outputVariables.NEW_POD_READY_AT></td>
                               </tr>
                               <tr>
