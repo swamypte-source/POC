@@ -123,7 +123,7 @@ pipeline:
               action:
                 type: StageRollback
     - stage:
-        name: loadrunner_test
+        name: performance_test
         identifier: loadrunner_test
         description: ""
         type: Custom
@@ -131,14 +131,14 @@ pipeline:
           execution:
             steps:
               - stepGroup:
-                  name: loadrunner_test
+                  name: performance_test
                   identifier: loadrunner_test
                   steps:
                     - parallel:
                         - step:
                             type: ShellScript
-                            name: PodRecovery
-                            identifier: PodRecovery
+                            name: pod_recovery_test
+                            identifier: pod_recovery_test
                             spec:
                               shell: Bash
                               executionTarget: {}
@@ -146,11 +146,14 @@ pipeline:
                                 type: Inline
                                 spec:
                                   script: |-
-                                    sleep 120
+                                    #!/bin/bash
 
-                                    NAMESPACE=resilience
+                                    sleep 20
+
+                                    NAMESPACE="resilience"
                                     LABEL="app=sample-demo-app"
 
+                                    # Select a random pod
                                     POD=$(kubectl get pods -n "$NAMESPACE" -l "$LABEL" \
                                       -o jsonpath='{range .items[*]}{.metadata.name}{"\n"}{end}' \
                                       | shuf -n 1)
@@ -162,10 +165,21 @@ pipeline:
 
                                     echo "Selected pod: $POD"
 
+                                    # Record test start time
                                     START_TIME=$(date +%s)
+                                    START_TIMESTAMP=$(date '+%Y-%m-%d %H:%M:%S')
+
+                                    echo "Test started at: $START_TIMESTAMP"
 
                                     # Delete pod
                                     kubectl delete pod "$POD" -n "$NAMESPACE" --wait=false
+
+                                    # Capture Kubernetes deletion timestamp (may take a moment to appear)
+                                    sleep 1
+                                    DELETE_TIMESTAMP=$(kubectl get pod "$POD" -n "$NAMESPACE" \
+                                      -o jsonpath='{.metadata.deletionTimestamp}' 2>/dev/null)
+
+                                    echo "Pod deletion requested at: ${DELETE_TIMESTAMP:-Not Available}"
 
                                     echo "Waiting for pod termination..."
 
@@ -175,16 +189,18 @@ pipeline:
                                     done
 
                                     TERMINATED_TIME=$(date +%s)
+                                    TERMINATED_TIMESTAMP=$(date '+%Y-%m-%d %H:%M:%S')
                                     TERMINATION_DURATION=$((TERMINATED_TIME - START_TIME))
 
+                                    echo "Pod terminated at: $TERMINATED_TIMESTAMP"
                                     echo "Pod terminated in ${TERMINATION_DURATION} seconds"
 
                                     echo "Waiting for replacement pod..."
 
-                                    # Wait for a new pod to appear
+                                    # Wait for replacement pod
                                     while true; do
                                       NEW_POD=$(kubectl get pods -n "$NAMESPACE" -l "$LABEL" \
-                                        -o jsonpath='{.items[0].metadata.name}')
+                                        -o jsonpath='{.items[0].metadata.name}' 2>/dev/null)
 
                                       if [ -n "$NEW_POD" ] && [ "$NEW_POD" != "$POD" ]; then
                                         break
@@ -193,24 +209,41 @@ pipeline:
                                       sleep 2
                                     done
 
-                                    echo "New pod created: $NEW_POD"
+                                    # Get actual creation timestamp from Kubernetes
+                                    NEW_POD_CREATED_AT=$(kubectl get pod "$NEW_POD" -n "$NAMESPACE" \
+                                      -o jsonpath='{.metadata.creationTimestamp}')
 
-                                    # Wait until Ready
+                                    echo "New pod created: $NEW_POD"
+                                    echo "New pod creation timestamp: $NEW_POD_CREATED_AT"
+
+                                    # Wait until replacement pod is Ready
                                     kubectl wait \
                                       --for=condition=Ready \
                                       pod/"$NEW_POD" \
                                       -n "$NAMESPACE" \
                                       --timeout=600s
 
-                                    READY_TIME=$(date +%s)
-                                    RECOVERY_DURATION=$((READY_TIME - START_TIME))
-                                    NEW_POD_READY_DURATION=$((READY_TIME - TERMINATED_TIME))
+                                    READY_EPOCH=$(date +%s)
+                                    READY_TIMESTAMP=$(date '+%Y-%m-%d %H:%M:%S')
 
-                                    echo "OLD_POD=$POD"
+                                    READY_TIME=$((READY_EPOCH - TERMINATED_TIME))
+                                    RECOVERY_TIME=$((READY_EPOCH - START_TIME))
+                                    TERMINATION_TIME=$TERMINATION_DURATION
+                                    NEW_POD_READY_AT=$READY_TIMESTAMP
+                                    OLD_POD_TERMINATED_AT=$TERMINATED_TIMESTAMP
+                                    POD_DELETION_REQUESTED_AT=${DELETE_TIMESTAMP:-Not Available}
+                                    OLD_POD=$POD
+
+                                    echo "OLD_POD=$OLD_POD"
                                     echo "NEW_POD=$NEW_POD"
-                                    echo "TERMINATION_TIME=$TERMINATION_DURATION"
-                                    echo "READY_TIME=$NEW_POD_READY_DURATION"
-                                    echo "RECOVERY_TIME=$RECOVERY_DURATION"
+                                    echo "START_TIMESTAMP=$START_TIMESTAMP"
+                                    echo "POD_DELETION_REQUESTED_AT=$POD_DELETION_REQUESTED_AT"
+                                    echo "OLD_POD_TERMINATED_AT=$OLD_POD_TERMINATED_AT"
+                                    echo "NEW_POD_CREATED_AT=$NEW_POD_CREATED_AT"
+                                    echo "NEW_POD_READY_AT=$NEW_POD_READY_AT"
+                                    echo "TERMINATION_TIME=${TERMINATION_TIME} seconds"
+                                    echo "READY_TIME=${READY_TIME} seconds"
+                                    echo "RECOVERY_TIME=${RECOVERY_TIME} seconds"
                               environmentVariables: []
                               outputVariables:
                                 - name: TERMINATION_TIME
@@ -228,10 +261,25 @@ pipeline:
                                 - name: NEW_POD
                                   type: String
                                   value: NEW_POD
+                                - name: START_TIMESTAMP
+                                  type: String
+                                  value: START_TIMESTAMP
+                                - name: POD_DELETION_REQUESTED_AT
+                                  type: String
+                                  value: POD_DELETION_REQUESTED_AT
+                                - name: OLD_POD_TERMINATED_AT
+                                  type: String
+                                  value: OLD_POD_TERMINATED_AT
+                                - name: NEW_POD_CREATED_AT
+                                  type: String
+                                  value: NEW_POD_CREATED_AT
+                                - name: NEW_POD_READY_AT
+                                  type: String
+                                  value: NEW_POD_READY_AT
                             timeout: 10m
                         - step:
                             type: ShellScript
-                            name: ShellScript_2
+                            name: execute_test
                             identifier: ShellScript_2
                             spec:
                               shell: Bash
@@ -243,10 +291,81 @@ pipeline:
                               environmentVariables: []
                               outputVariables: []
                             timeout: 10m
+                    - step:
+                        type: Email
+                        name: SendData
+                        identifier: SendData
+                        spec:
+                          to: swamy.pte@gmail.com
+                          cc: ""
+                          subject: POD RecoveryDetails
+                          body: |-
+                            Hi Team,
+                            <br/>
+                            <br/>
+                            Please find POD recovery details.
+                            <br/>
+                            <br/>
+                            <br/>
+
+                            <table>
+                              <tr>
+                                <td><b>Name</b></td>
+                                <td><b>Value</b></td>
+                              </tr>
+                              <tr>
+                                <td><b>Selected Old POD</b></td>
+                                <td><+execution.steps.loadrunner_test.steps.pod_recovery_test.output.outputVariables.OLD_POD></td>
+                              </tr>
+                               <tr>
+                                <td><b>POD deletion requested at</b></td>
+                                <td><+execution.steps.loadrunner_test.steps.pod_recovery_test.output.outputVariables.POD_DELETION_REQUESTED_AT></td>
+                              </tr>
+                               <tr>
+                                <td><b>POD terminated at</b></td>
+                                <td><+execution.steps.loadrunner_test.steps.pod_recovery_test.output.outputVariables.OLD_POD_TERMINATED_AT></td>
+                              </tr>
+                              <tr>
+                                <td><b>New POD created</b></td>
+                                <td><+execution.steps.loadrunner_test.steps.pod_recovery_test.output.outputVariables.NEW_POD></td>
+                              </tr>
+                              <tr>
+                                <td><b>New POD creation timestamp</b></td>
+                                <td><+execution.steps.loadrunner_test.steps.pod_recovery_test.output.outputVariables.NEW_POD_CREATED_AT></td>
+                              </tr>
+                              <tr>
+                                <td><b>New POD Ready at</b></td>
+                                <td><+execution.steps.loadrunner_test.steps.pod_recovery_test.output.outputVariables.NEW_POD_READY_AT></td>
+                              </tr>
+                              <tr>
+                                <td><b>Time Taken To Terminate Old POD(sec)</b></td>
+                                <td><+execution.steps.loadrunner_test.steps.pod_recovery_test.output.outputVariables.TERMINATION_TIME></td>
+                              </tr>
+                              <tr>
+                                <td><b>Time Taken To Ready New POD(sec)</b></td>
+                                <td><+execution.steps.loadrunner_test.steps.pod_recovery_test.output.outputVariables.READY_TIME></td>
+                              </tr>
+                               <tr>
+                                <td><b>Time Taken To Recover New POD(sec)</b></td>
+                                <td><+execution.steps.loadrunner_test.steps.pod_recovery_test.output.outputVariables.RECOVERY_TIME></td>
+                              </tr>
+                            <br/><br/><br/>
+                            Thanks,<br/>
+                            PE Team
+                          fireAndForget: false
+                          inputVariables: []
+                        timeout: 10m
+                      contextType: Pipeline
         tags: {}
+        variables:
+          - name: recoveryTime
+            type: String
+            description: ""
+            required: false
+            value: Test data to test email
   notificationRules:
-    - name: test_pod
-      identifier: test_pod
+    - name: pocpilinenotify
+      identifier: pocpilinenotify
       pipelineEvents:
         - type: PipelineEnd
       notificationMethod:
@@ -256,19 +375,8 @@ pipeline:
           recipients:
             - swamy.pte@gmail.com
       enabled: true
-    - name: POC_notify
-      identifier: POC_notify
-      pipelineEvents:
-        - type: PipelineEnd
-      notificationMethod:
-        type: Email
-        spec:
-          userGroups: []
-          recipients:
-            - swamy.pte@gmail.com
       template:
-        versionLabel: version1
-        templateRef: poc_notification_template
+        versionLabel: "1"
+        templateRef: pocnotify
         orgIdentifier: default
         projectIdentifier: Hackathon
-      enabled: true
