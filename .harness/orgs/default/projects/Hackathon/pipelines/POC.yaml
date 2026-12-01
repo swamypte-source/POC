@@ -244,6 +244,23 @@ pipeline:
                               outputVariables: []
                             timeout: 10m
               - step:
+                  type: ShellScript
+                  name: ShellScript_3
+                  identifier: ShellScript_3
+                  spec:
+                    shell: Bash
+                    executionTarget: {}
+                    source:
+                      type: Inline
+                      spec:
+                        script: |-
+                          echo "RECOVERY_TIME=<+execution.steps.pod_recovery_test.output.outputVariables.RECOVERY_TIME>"
+                          echo "OLD_POD=<+execution.steps.pod_recovery_test.output.outputVariables.OLD_POD>"
+                          echo "NEW_POD=<+execution.steps.pod_recovery_test.output.outputVariables.NEW_POD>"
+                    environmentVariables: []
+                    outputVariables: []
+                  timeout: 10m
+              - step:
                   type: Email
                   name: SendData
                   identifier: SendData
