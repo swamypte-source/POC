@@ -257,15 +257,15 @@ pipeline:
 
                       Please find POD recovery details.
 
-                      <b>Old POD Details(Deleted)</b> : <+execution.steps.pod_recovery_test.output.outputVariables.POD>
+                      <b>Old POD Details(Deleted)</b> : <+execution.steps.pod_recovery_test.output.outputVariables.OLD_POD>
 
                       New POD Details (Created) : <+execution.steps.pod_recovery_test.output.outputVariables.NEW_POD>
 
-                      Old POD Termination Duration Time :  <+execution.steps.pod_recovery_test.output.outputVariables.TERMINATION_DURATION> seconds
+                      Old POD Termination Duration Time :  <+execution.steps.pod_recovery_test.output.outputVariables.TERMINATION_TIME> seconds
 
-                      New POD Ready Duration Time : <+execution.steps.pod_recovery_test.output.outputVariables.NEW_POD_READY_DURATION> seconds
+                      New POD Ready Duration Time : <+execution.steps.pod_recovery_test.output.outputVariables.READY_TIME> seconds
 
-                      Recovery Time : <+execution.steps.pod_recovery_test.output.outputVariables.RECOVERY_DURATION> seconds
+                      Recovery Time : <+execution.steps.pod_recovery_test.output.outputVariables.RECOVERY_TIME> seconds
 
 
                       Thanks,
