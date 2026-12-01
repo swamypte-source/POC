@@ -231,12 +231,13 @@ pipeline:
                                     TERMINATION_TIME=$TERMINATION_DURATION
                                     NEW_POD_READY_AT=$READY_TIMESTAMP
                                     OLD_POD_TERMINATED_AT=$TERMINATED_TIMESTAMP
+                                    POD_DELETION_REQUESTED_AT=${DELETE_TIMESTAMP:-Not Available}
                                     OLD_POD=$POD
 
                                     echo "OLD_POD=$OLD_POD"
                                     echo "NEW_POD=$NEW_POD"
                                     echo "START_TIMESTAMP=$START_TIMESTAMP"
-                                    echo "POD_DELETION_REQUESTED_AT=${DELETE_TIMESTAMP:-Not Available}"
+                                    echo "POD_DELETION_REQUESTED_AT=$POD_DELETION_REQUESTED_AT"
                                     echo "OLD_POD_TERMINATED_AT=$OLD_POD_TERMINATED_AT"
                                     echo "NEW_POD_CREATED_AT=$NEW_POD_CREATED_AT"
                                     echo "NEW_POD_READY_AT=$NEW_POD_READY_AT"
