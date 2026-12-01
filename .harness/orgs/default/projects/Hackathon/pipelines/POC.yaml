@@ -130,24 +130,6 @@ pipeline:
         spec:
           execution:
             steps:
-              - step:
-                  type: ShellScript
-                  name: ShellScript_3
-                  identifier: ShellScript_3
-                  spec:
-                    shell: Bash
-                    executionTarget: {}
-                    source:
-                      type: Inline
-                      spec:
-                        script: |-
-                          dnf install -y python3
-
-                          python3 --version
-                    environmentVariables: []
-                    outputVariables: []
-                  timeout: 10m
-                contextType: Pipeline
               - stepGroup:
                   name: performance_test
                   identifier: loadrunner_test
@@ -155,8 +137,8 @@ pipeline:
                     - parallel:
                         - step:
                             type: ShellScript
-                            name: PodRecovery
-                            identifier: PodRecovery
+                            name: pod_recovery_test
+                            identifier: pod_recovery_test
                             spec:
                               shell: Bash
                               executionTarget: {}
@@ -261,6 +243,26 @@ pipeline:
                               environmentVariables: []
                               outputVariables: []
                             timeout: 10m
+              - step:
+                  type: Email
+                  name: SendData
+                  identifier: SendData
+                  spec:
+                    to: swamy.pte@gmail.com
+                    cc: ""
+                    subject: POD RecoveryDetails
+                    body: |-
+                      Hi Team,
+
+
+                      Please find POD recovery details.
+
+                      Recovery Time: <+execution.steps.pod_recovery_test.output.outputVariables.RECOVERY_TIME> seconds
+
+                      Thanks,
+                      PE Team
+                    fireAndForget: false
+                  timeout: 10m
         tags: {}
   notificationRules:
     - name: pocpilinenotify
