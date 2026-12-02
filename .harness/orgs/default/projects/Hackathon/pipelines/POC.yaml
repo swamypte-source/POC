@@ -225,7 +225,7 @@ pipeline:
                               </tr>
                                <tr>
                                 <td><b>POD terminated at</b></td>
-                                <td><+execution.steps.loadrunner_test.steps.pod_recovery_test.output.outputVariables.OLD_POD_TERMINATED_AT></td>
+                                <td><+execution.steps.loadrunner_test.steps.pod_recovery_test.output.outputVariables.NEW_POD_CREATED_AT></td>
                               </tr>
                               <tr>
                                 <td><b>New POD created</b></td>
@@ -233,7 +233,7 @@ pipeline:
                               </tr>
                               <tr>
                                 <td><b>New POD creation timestamp</b></td>
-                                <td><+execution.steps.loadrunner_test.steps.pod_recovery_test.output.outputVariables.NEW_POD_CREATED_AT></td>
+                                <td><+execution.steps.loadrunner_test.steps.pod_recovery_test.output.outputVariables.OLD_POD_TERMINATED_AT></td>
                               </tr>
                               <tr>
                                 <td><b>New POD Ready at</b></td>
