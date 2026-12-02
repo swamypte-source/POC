@@ -45,5 +45,4 @@ spec:
           httpGet:
             path: /
             port: 5000
-          initialDelaySeconds: 15
-          
+          initialDelaySeconds: 15  
