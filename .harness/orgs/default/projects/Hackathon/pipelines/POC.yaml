@@ -145,105 +145,7 @@ pipeline:
                               source:
                                 type: Inline
                                 spec:
-                                  script: |-
-                                    #!/bin/bash
-
-                                    sleep 20
-
-                                    NAMESPACE="resilience"
-                                    LABEL="app=sample-demo-app"
-
-                                    # Select a random pod
-                                    POD=$(kubectl get pods -n "$NAMESPACE" -l "$LABEL" \
-                                      -o jsonpath='{range .items[*]}{.metadata.name}{"\n"}{end}' \
-                                      | shuf -n 1)
-
-                                    if [ -z "$POD" ]; then
-                                      echo "No pod found."
-                                      exit 1
-                                    fi
-
-                                    echo "Selected pod: $POD"
-
-                                    # Record test start time
-                                    START_TIME=$(date +%s)
-                                    START_TIMESTAMP=$(date '+%Y-%m-%d %H:%M:%S')
-
-                                    echo "Test started at: $START_TIMESTAMP"
-
-                                    # Delete pod
-                                    kubectl delete pod "$POD" -n "$NAMESPACE" --wait=false
-
-                                    # Capture Kubernetes deletion timestamp (may take a moment to appear)
-                                    sleep 1
-                                    DELETE_TIMESTAMP=$(kubectl get pod "$POD" -n "$NAMESPACE" \
-                                      -o jsonpath='{.metadata.deletionTimestamp}' 2>/dev/null)
-
-                                    echo "Pod deletion requested at: ${DELETE_TIMESTAMP:-Not Available}"
-
-                                    echo "Waiting for pod termination..."
-
-                                    # Wait until old pod disappears
-                                    while kubectl get pod "$POD" -n "$NAMESPACE" >/dev/null 2>&1; do
-                                      sleep 1
-                                    done
-
-                                    TERMINATED_TIME=$(date +%s)
-                                    TERMINATED_TIMESTAMP=$(date '+%Y-%m-%d %H:%M:%S')
-                                    TERMINATION_DURATION=$((TERMINATED_TIME - START_TIME))
-
-                                    echo "Pod terminated at: $TERMINATED_TIMESTAMP"
-                                    echo "Pod terminated in ${TERMINATION_DURATION} seconds"
-
-                                    echo "Waiting for replacement pod..."
-
-                                    # Wait for replacement pod
-                                    while true; do
-                                      NEW_POD=$(kubectl get pods -n "$NAMESPACE" -l "$LABEL" \
-                                        -o jsonpath='{.items[0].metadata.name}' 2>/dev/null)
-
-                                      if [ -n "$NEW_POD" ] && [ "$NEW_POD" != "$POD" ]; then
-                                        break
-                                      fi
-
-                                      sleep 2
-                                    done
-
-                                    # Get actual creation timestamp from Kubernetes
-                                    NEW_POD_CREATED_AT=$(kubectl get pod "$NEW_POD" -n "$NAMESPACE" \
-                                      -o jsonpath='{.metadata.creationTimestamp}')
-
-                                    echo "New pod created: $NEW_POD"
-                                    echo "New pod creation timestamp: $NEW_POD_CREATED_AT"
-
-                                    # Wait until replacement pod is Ready
-                                    kubectl wait \
-                                      --for=condition=Ready \
-                                      pod/"$NEW_POD" \
-                                      -n "$NAMESPACE" \
-                                      --timeout=600s
-
-                                    READY_EPOCH=$(date +%s)
-                                    READY_TIMESTAMP=$(date '+%Y-%m-%d %H:%M:%S')
-
-                                    READY_TIME=$((READY_EPOCH - TERMINATED_TIME))
-                                    RECOVERY_TIME=$((READY_EPOCH - START_TIME))
-                                    TERMINATION_TIME=$TERMINATION_DURATION
-                                    NEW_POD_READY_AT=$READY_TIMESTAMP
-                                    OLD_POD_TERMINATED_AT=$TERMINATED_TIMESTAMP
-                                    POD_DELETION_REQUESTED_AT=${DELETE_TIMESTAMP:-Not Available}
-                                    OLD_POD=$POD
-
-                                    echo "OLD_POD=$OLD_POD"
-                                    echo "NEW_POD=$NEW_POD"
-                                    echo "START_TIMESTAMP=$START_TIMESTAMP"
-                                    echo "POD_DELETION_REQUESTED_AT=$POD_DELETION_REQUESTED_AT"
-                                    echo "OLD_POD_TERMINATED_AT=$OLD_POD_TERMINATED_AT"
-                                    echo "NEW_POD_CREATED_AT=$NEW_POD_CREATED_AT"
-                                    echo "NEW_POD_READY_AT=$NEW_POD_READY_AT"
-                                    echo "TERMINATION_TIME=${TERMINATION_TIME} seconds"
-                                    echo "READY_TIME=${READY_TIME} seconds"
-                                    echo "RECOVERY_TIME=${RECOVERY_TIME} seconds"
+                                  script: "#!/bin/bash\n\nsleep 20\n\nNAMESPACE=\"resilience\"\nLABEL=\"app=sample-demo-app\"\n\n# Select a random pod\nPOD=$(kubectl get pods -n \"$NAMESPACE\" -l \"$LABEL\" \\\n  -o jsonpath='{range .items[*]}{.metadata.name}{\"\\n\"}{end}' \\\n  | shuf -n 1)\n\nif [ -z \"$POD\" ]; then\n  echo \"No pod found.\"\n  exit 1\nfi\n\necho \"Selected pod: $POD\"\n\n# Record test start time\nSTART_TIME=$(date +%s)\nSTART_TIMESTAMP=$(date '+%Y-%m-%d %H:%M:%S')\n\necho \"Test started at: $START_TIMESTAMP\"\n\n# Delete pod\nkubectl delete pod \"$POD\" -n \"$NAMESPACE\" --wait=false\n\n# Capture Kubernetes deletion timestamp (may take a moment to appear)\nsleep 1\nDELETE_TIMESTAMP=$(kubectl get pod \"$POD\" -n \"$NAMESPACE\" \\\n  -o jsonpath='{.metadata.deletionTimestamp}' 2>/dev/null)\n\necho \"Pod deletion requested at: ${DELETE_TIMESTAMP:-Not Available}\"\n\necho \"Waiting for pod termination...\"\n\n# Wait until old pod disappears\nwhile kubectl get pod \"$POD\" -n \"$NAMESPACE\" >/dev/null 2>&1; do\n  sleep 1\ndone\n\nTERMINATED_TIME=$(date +%s)\nTERMINATED_TIMESTAMP=$(date '+%Y-%m-%d %H:%M:%S')\nTERMINATION_DURATION=$((TERMINATED_TIME - START_TIME))\n\necho \"Pod terminated at: $TERMINATED_TIMESTAMP\"\necho \"Pod terminated in ${TERMINATION_DURATION} seconds\"\n\n\techo \"Waiting for replacement pod...\"\n\n# Wait for replacement pod\nwhile true; do\n  NEW_POD=$(kubectl get pods -n \"$NAMESPACE\" -l \"$LABEL\" \\\n    --sort-by=.metadata.creationTimestamp \\\n    -o jsonpath='{.items[-1].metadata.name}')\n\n  if [ -n \"$NEW_POD\" ] && [ \"$NEW_POD\" != \"$POD\" ]; then\n    break\n  fi\n\n  sleep 2\ndone\n\n# Get actual creation timestamp from Kubernetes\nNEW_POD_CREATED_AT=$(kubectl get pod \"$NEW_POD\" -n \"$NAMESPACE\" \\\n    -o jsonpath='{.metadata.creationTimestamp}')\n\necho \"New pod created: $NEW_POD\"\necho \"New pod creation timestamp: $NEW_POD_CREATED_AT\"\n\n# Wait until replacement pod is Ready\nkubectl wait \\\n  --for=condition=Ready \\\n  pod/\"$NEW_POD\" \\\n  -n \"$NAMESPACE\" \\\n  --timeout=600s\n\nREADY_EPOCH=$(date +%s)\nREADY_TIMESTAMP=$(date '+%Y-%m-%d %H:%M:%S')\n\nREADY_TIME=$((READY_EPOCH - TERMINATED_TIME))\nRECOVERY_TIME=$((READY_EPOCH - START_TIME))\nTERMINATION_TIME=$TERMINATION_DURATION\nNEW_POD_READY_AT=$READY_TIMESTAMP\nOLD_POD_TERMINATED_AT=$TERMINATED_TIMESTAMP\nPOD_DELETION_REQUESTED_AT=${DELETE_TIMESTAMP:-Not Available}\nOLD_POD=$POD\n\necho \"OLD_POD=$OLD_POD\"\necho \"NEW_POD=$NEW_POD\"\necho \"START_TIMESTAMP=$START_TIMESTAMP\"\necho \"POD_DELETION_REQUESTED_AT=$POD_DELETION_REQUESTED_AT\"\necho \"OLD_POD_TERMINATED_AT=$OLD_POD_TERMINATED_AT\"\necho \"NEW_POD_CREATED_AT=$NEW_POD_CREATED_AT\"\necho \"NEW_POD_READY_AT=$NEW_POD_READY_AT\"\necho \"TERMINATION_TIME=${TERMINATION_TIME} seconds\"\necho \"READY_TIME=${READY_TIME} seconds\"\necho \"RECOVERY_TIME=${RECOVERY_TIME} seconds\""
                               environmentVariables: []
                               outputVariables:
                                 - name: TERMINATION_TIME
@@ -319,11 +221,11 @@ pipeline:
                               </tr>
                                <tr>
                                 <td><b>POD deletion requested at</b></td>
-                                <td><+execution.steps.loadrunner_test.steps.pod_recovery_test.output.outputVariables.POD_DELETION_REQUESTED_AT></td>
+                                <td><+execution.steps.loadrunner_test.steps.pod_recovery_test.output.outputVariables.NEW_POD_CREATED_AT></td>
                               </tr>
                                <tr>
                                 <td><b>POD terminated at</b></td>
-                                <td><+execution.steps.loadrunner_test.steps.pod_recovery_test.output.outputVariables.OLD_POD_TERMINATED_AT></td>
+                                <td><+execution.steps.loadrunner_test.steps.pod_recovery_test.output.outputVariables.POD_DELETION_REQUESTED_AT></td>
                               </tr>
                               <tr>
                                 <td><b>New POD created</b></td>
@@ -331,7 +233,7 @@ pipeline:
                               </tr>
                               <tr>
                                 <td><b>New POD creation timestamp</b></td>
-                                <td><+execution.steps.loadrunner_test.steps.pod_recovery_test.output.outputVariables.NEW_POD_CREATED_AT></td>
+                                <td><+execution.steps.loadrunner_test.steps.pod_recovery_test.output.outputVariables.OLD_POD_TERMINATED_AT></td>
                               </tr>
                               <tr>
                                 <td><b>New POD Ready at</b></td>
