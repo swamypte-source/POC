@@ -37,7 +37,7 @@ def customers():
 def version():
     return jsonify({
         "application": "resilience-framework-demo",
-        "version": "1.0.0"
+        "version": "1.0.1"
     })
 
 
