@@ -1,0 +1,5 @@
+[General]
+Protocol=Web - HTTP/HTML
+Action=Action.c
+Init=vuser_init.c
+End=vuser_end.c

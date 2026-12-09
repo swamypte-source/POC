@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<VugenScriptMetadata>
+  <ProtocolName>Web - HTTP/HTML</ProtocolName>
+  <ScriptName>CustomersAPI</ScriptName>
+  <EntryPoint>Action.c</EntryPoint>
+</VugenScriptMetadata>
