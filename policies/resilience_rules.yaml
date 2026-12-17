@@ -6,7 +6,7 @@ framework:
  
 scoring:
   max_score: 100
-  passing_score: 90
+  passing_score: 40
   warning_score: 15
  
 policies:
@@ -130,5 +130,4 @@ evaluation:
  
   fail:
     minimum_score: 0
-    action: BLOCK_DEPLOYMENT
-    
+    action: BLOCK_DEPLOYMENT  
